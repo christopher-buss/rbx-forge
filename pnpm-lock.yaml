@@ -216,8 +216,8 @@ catalogs:
       version: 0.3.25
   mutation:
     '@isentinel/machine-budget':
-      specifier: 0.2.0
-      version: 0.2.0
+      specifier: 0.2.1
+      version: 0.2.1
     '@stryker-mutator/api':
       specifier: 10.1.1
       version: 10.1.1
@@ -353,7 +353,7 @@ importers:
         version: 6.3.0(@vitest/eslint-plugin@1.6.28)(eslint-plugin-jest-extended@3.0.1)(eslint-plugin-jest@29.17.0)(eslint-plugin-n@18.5.0)(eslint@10.14.0)(oxc-parser@0.156.0)(oxlint-tsgolint@7.0.2003)(oxlint@1.92.0)(supports-color@10.2.2)(typescript@6.0.3)
       '@isentinel/machine-budget':
         specifier: catalog:mutation
-        version: 0.2.0
+        version: 0.2.1
       '@isentinel/tsconfig':
         specifier: catalog:tsc
         version: 2.0.0(typescript@6.0.3)
@@ -480,6 +480,9 @@ packages:
   '@ark/schema@0.56.8':
     resolution: {integrity: sha512-R05TOe85oQBGFFw2zKMuZpqkXibLKuC/aJt6VwFn5Cjc4x3NkWfhvGRpRDycNkj3ddcHnOPtIsmjVowJO9Yxdw==}
 
+  '@ark/schema@0.57.0-beta.1':
+    resolution: {integrity: sha512-OORWH7LDDI0sT3Sojbg2GuqcUcvmaVIFnqGVy8qS9nW1WgaCHYypx1f8eQFbkFlzaTCTWoEv4FObNGrEsclcvg==}
+
   '@ark/util@0.56.0':
     resolution: {integrity: sha512-BghfRC8b9pNs3vBoDJhcta0/c1J1rsoS1+HgVUreMFPdhz/CRAKReAu57YEllNaSy98rWAdY1gE+gFup7OXpgA==}
 
@@ -488,6 +491,9 @@ packages:
 
   '@ark/util@0.56.8':
     resolution: {integrity: sha512-XLiQyGfpJcws1zCtp2Cva8s1oheCdFn1Rt6JSyC4NnkDrpwCJnlaiawuuOc1Z97vMH+jEzW5vyyf0xOju5wUQA==}
+
+  '@ark/util@0.57.0-beta.1':
+    resolution: {integrity: sha512-Fkn5FrbemMU56TzT6STpf3jmIvP4hfjjyEfcPjhi03vDgH8phn2vSylInvieIAl5aKVzqhDEVongERZz/IkfHA==}
 
   '@babel/code-frame@7.29.7':
     resolution: {integrity: sha512-Aup7aUOfpbAUg2ROOJN6Iw5f9DMBlzu0mIkm/malLQFN/YQgO48wCj0Kxa3sEHJvPVFg7siR+qRInwXd2qhQKw==}
@@ -1477,9 +1483,9 @@ packages:
       typescript:
         optional: true
 
-  '@isentinel/machine-budget@0.2.0':
-    resolution: {integrity: sha512-8/e42Y3XK8dwMQfoQ0t8DSQOI2zPYQw6yDwuNJpllCNo/QQ5sXyMRcrpRncHRb3wemOU8cCbnkCWjizGLIMkvA==}
-    engines: {node: '>=24.12.0'}
+  '@isentinel/machine-budget@0.2.1':
+    resolution: {integrity: sha512-/irOOnks7edkwso+bS1MCt5PxIKDU6H7lYxs2sKv3sXKEU+LlepnacFsd/rZjtLMC/eCzHU0EkQxs8ooEmuXxQ==}
+    engines: {node: '>=26.0.0'}
     hasBin: true
 
   '@isentinel/roblox-ts@4.0.12':
@@ -3664,11 +3670,17 @@ packages:
   arkregex@0.0.14:
     resolution: {integrity: sha512-G3I/uCtWE0IKQiPh0qqmmAFDdtjZKZQ5mNPR6gJBeAMZ7VqYCpoaDeXnLju2Zo6ywExtmxZJELeVFb0MPDjPyA==}
 
+  arkregex@0.0.16-beta.1:
+    resolution: {integrity: sha512-cCeEL92VwE0nuVNAo/+SFEYXVmv7y52tp9ZTwWzsebUABa/BAs3xO0H+3OEMp+eg0zFvUuFy3biN9/q08N30Pw==}
+
   arkregex@0.0.5:
     resolution: {integrity: sha512-ncYjBdLlh5/QnVsAA8De16Tc9EqmYM7y/WU9j+236KcyYNUXogpz3sC4ATIZYzzLxwI+0sEOaQLEmLmRleaEXw==}
 
   arkregex@0.0.8:
     resolution: {integrity: sha512-PJcx6G1kQTgLKPUbeYlYecDRaKq15AMSGVajlKFYWlPeJRQL+j3dKE6tyMs40HZ99djS1l9Vhl3ezAHy9JBIqQ==}
+
+  arksets@0.0.1-beta.1:
+    resolution: {integrity: sha512-t0v24b9XcUG05rzQ1jSp+LMGFl6nCtmYUh6X3TskVBLpVuSRlaqQ0+65IlFC/dPicWDszSZp328oqo/HyDHRvw==}
 
   arktype@2.2.0:
     resolution: {integrity: sha512-t54MZ7ti5BhOEvzEkgKnWvqj+UbDfWig+DHr5I34xatymPusKLS0lQpNJd8M6DzmIto2QGszHfNKoFIT8tMCZQ==}
@@ -3678,6 +3690,9 @@ packages:
 
   arktype@2.2.9:
     resolution: {integrity: sha512-Cja0IMEn19rB35on9da1i1z6QMasuS7ULffXbetCry09jvCGYT8Bi1KgYiqri5FymF4nQAXkM90yksYkgSK2EA==}
+
+  arktype@3.0.0-beta.1:
+    resolution: {integrity: sha512-JNBPjXOyFT+vlkKTVaWj5X4SzG549cSNzvJ7qkD6D7VzSsYReBv4AATYRkRBzFjg/wBwMoEFvOtKXY1JQ08f8g==}
 
   array-timsort@1.0.3:
     resolution: {integrity: sha512-/+3GRL7dDAGEfM6TseQk/U+mi18TU2Ms9I3UlLdUMhz2hbvGNTKdj9xniwXfUqgYhHxRx0+8UnKkvlNwVU+cWQ==}
@@ -6045,11 +6060,17 @@ snapshots:
     dependencies:
       '@ark/util': 0.56.8
 
+  '@ark/schema@0.57.0-beta.1':
+    dependencies:
+      '@ark/util': 0.57.0-beta.1
+
   '@ark/util@0.56.0': {}
 
   '@ark/util@0.56.2': {}
 
   '@ark/util@0.56.8': {}
+
+  '@ark/util@0.57.0-beta.1': {}
 
   '@babel/code-frame@7.29.7':
     dependencies:
@@ -7162,9 +7183,9 @@ snapshots:
       - magicast
       - utf-8-validate
 
-  '@isentinel/machine-budget@0.2.0':
+  '@isentinel/machine-budget@0.2.1':
     dependencies:
-      arktype: 2.2.3
+      arktype: 3.0.0-beta.1
       koffi: 3.3.3
       remeda: 2.52.0
 
@@ -8991,6 +9012,10 @@ snapshots:
     dependencies:
       '@ark/util': 0.56.8
 
+  arkregex@0.0.16-beta.1:
+    dependencies:
+      '@ark/util': 0.57.0-beta.1
+
   arkregex@0.0.5:
     dependencies:
       '@ark/util': 0.56.0
@@ -8998,6 +9023,11 @@ snapshots:
   arkregex@0.0.8:
     dependencies:
       '@ark/util': 0.56.2
+
+  arksets@0.0.1-beta.1:
+    dependencies:
+      '@ark/schema': 0.57.0-beta.1
+      '@ark/util': 0.57.0-beta.1
 
   arktype@2.2.0:
     dependencies:
@@ -9016,6 +9046,13 @@ snapshots:
       '@ark/schema': 0.56.8
       '@ark/util': 0.56.8
       arkregex: 0.0.14
+
+  arktype@3.0.0-beta.1:
+    dependencies:
+      '@ark/schema': 0.57.0-beta.1
+      '@ark/util': 0.57.0-beta.1
+      arkregex: 0.0.16-beta.1
+      arksets: 0.0.1-beta.1
 
   array-timsort@1.0.3: {}
 

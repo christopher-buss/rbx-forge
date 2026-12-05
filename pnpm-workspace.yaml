@@ -61,7 +61,7 @@ catalogs:
     oxlint-tsgolint: 7.0.2003
     publint: 0.3.25
   mutation:
-    "@isentinel/machine-budget": 0.2.0
+    "@isentinel/machine-budget": 0.2.1
     "@stryker-mutator/api": 10.1.1
     "@stryker-mutator/core": 10.1.1
     "@stryker-mutator/typescript-checker": 10.1.1
