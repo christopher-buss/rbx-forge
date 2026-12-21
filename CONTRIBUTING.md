@@ -95,8 +95,9 @@ set `RBX_FORGE_NATIVE_DIR` to that directory; without it, forge loads the
 ## Managed Rojo plugin
 
 `src/studio/rojo-plugin/stock/` holds the Rojo plugin sources forge recognizes;
-`patched/` holds the sources forge installs. Their bytes matter, so lint skips
-them. See the patch with:
+`patched/` holds the sources forge installs. A script that a Rojo release
+changed has one file per source, such as `ServeSession-7.8.1.lua`. Their bytes
+matter, so lint skips them. See the patch with:
 
 ```bash
 git diff --no-index src/studio/rojo-plugin/stock src/studio/rojo-plugin/patched

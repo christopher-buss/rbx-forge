@@ -3,7 +3,7 @@ import { describe, it, vi } from "vitest";
 
 import { configureModelSources } from "../../test/helpers/model-sources.ts";
 import { createFakeNative } from "../../test/helpers/native.ts";
-import { stock } from "../../test/helpers/rojo-stock.ts";
+import { patchedScripts, stock, stock781 } from "../../test/helpers/rojo-stock.ts";
 import {
 	createCommandContext,
 	createMemoryFileSystem,
@@ -14,7 +14,7 @@ import { resolveConfig } from "../config/resolve.ts";
 import type { StudioDesktop } from "../config/schema.ts";
 import { ForgeError } from "../errors.ts";
 import type { StudioLauncher } from "../studio/launcher.ts";
-import { SCRIPTS, VERSION } from "../studio/rojo-plugin.ts";
+import { VERSION } from "../studio/rojo-plugin.ts";
 import { createStatusStore } from "./status.ts";
 import { openStudioAsync } from "./studio-part.ts";
 
@@ -175,7 +175,7 @@ describe("session Studio plugin capabilities", () => {
 	it("should install the forge plugin beside the managed Rojo plugin", async ({ expect }) => {
 		expect.assertions(1);
 
-		const sources = SCRIPTS.map(
+		const sources = patchedScripts().map(
 			({ hash, source }) => `-- rbx-forge patch ${VERSION} stock ${hash}
 ${source}`,
 		);
@@ -187,18 +187,42 @@ ${source}`,
 		);
 	});
 
-	it("should recognize the current patched bodies without rewriting them", async ({ expect }) => {
+	it.for(["7.7.1", "7.8.1"] as const)(
+		"should recognize the current patched bodies of Rojo %s without rewriting them",
+		async (release, { expect }) => {
+			expect.assertions(2);
+
+			const sources = patchedScripts(release).map(
+				({ hash, source }) => `-- rbx-forge patch ${VERSION} stock ${hash}\n${source}`,
+			);
+			const run = fixture([...sources, "return { protocolVersion = 5 }"]);
+
+			await expect(run.open()).resolves.toMatchObject({
+				plugin: { autoConnect: true, source: "forge", syncAcknowledgement: true },
+			});
+			expect(run.write).not.toHaveBeenCalled();
+		},
+	);
+
+	it("should patch the stock sources of Rojo 7.8.1 with its own bodies", async ({ expect }) => {
 		expect.assertions(2);
 
-		const sources = SCRIPTS.map(
-			({ hash, source }) => `-- rbx-forge patch ${VERSION} stock ${hash}\n${source}`,
-		);
-		const run = fixture([...sources, "return { protocolVersion = 5 }"]);
+		const run = fixture([
+			stock781.App,
+			stock781.ServeSession,
+			"return { protocolVersion = 5 }",
+		]);
 
-		await expect(run.open()).resolves.toMatchObject({
-			plugin: { autoConnect: true, source: "forge", syncAcknowledgement: true },
-		});
-		expect(run.write).not.toHaveBeenCalled();
+		await expect(run.open()).resolves.toMatchObject({ plugin: { source: "forge" } });
+		expect(run.write).toHaveBeenCalledExactlyOnceWith(
+			expect.any(String),
+			patchedScripts("7.8.1").map(({ name, hash, source }) => {
+				return {
+					path: ["Rojo", "Plugin", name],
+					source: `-- rbx-forge patch ${VERSION} stock ${hash}\n${source}`,
+				};
+			}),
+		);
 	});
 
 	it("should repair a pair containing one current patch and one stock body", async ({
@@ -206,7 +230,7 @@ ${source}`,
 	}) => {
 		expect.assertions(2);
 
-		const app = SCRIPTS[0]!;
+		const app = patchedScripts()[0]!;
 		const run = fixture([
 			`-- rbx-forge patch ${VERSION} stock ${app.hash}\n${app.source}`,
 			stock.ServeSession,
@@ -310,7 +334,7 @@ ${source}`,
 	}) => {
 		expect.assertions(3);
 
-		const sources = SCRIPTS.map(
+		const sources = patchedScripts().map(
 			({ hash, source }) => `-- rbx-forge patch ${VERSION} stock ${hash}\n${source}`,
 		);
 		const run = fixture([...sources, "protocolVersion = 5,"]);

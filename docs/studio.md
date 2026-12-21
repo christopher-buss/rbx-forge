@@ -149,15 +149,16 @@ session launch, forge prepares `RojoManagedPlugin.rbxm` in the Studio Plugins
 folder. Windows uses `%USERPROFILE%\AppData\Local\Roblox\Plugins`; macOS uses
 `~/Documents/Roblox/Plugins`. A missing managed plugin is installed with the
 project's Rojo command. Forge supports Rojo 7.7 and later; the recognized stock
-sources of 7.7.0 and 7.7.1 share one patch. Unknown or manually edited sources,
-and unreadable sources are preserved with manual connection guidance. For
-unrecognized sources, forge compares the plugin's `Rojo.Version` with the
-server's Rojo version: the warning names both versions when they differ, reports
-hand-edited sources when they match, and reports a plain mismatch when the
-plugin version is unreadable. Each warning tells you to run the project's
-`rojo plugin install` and restart Studio. A newer forge patch is preserved with
-a warning to update rbx-forge in the project. Upstream launch-marker support is
-preserved too; its confirmation dialog may still need accepting in Studio.
+sources of 7.7.0, 7.7.1 and 7.8.0 share one patch, and 7.8.1 has its own.
+Unknown or manually edited sources, and unreadable sources are preserved with
+manual connection guidance. For unrecognized sources, forge compares the
+plugin's `Rojo.Version` with the server's Rojo version: the warning names both
+versions when they differ, reports hand-edited sources when they match, and
+reports a plain mismatch when the plugin version is unreadable. Each warning
+tells you to run the project's `rojo plugin install` and restart Studio. A newer
+forge patch is preserved with a warning to update rbx-forge in the project.
+Upstream launch-marker support is preserved too; its confirmation dialog may
+still need accepting in Studio.
 
 Both script sources are replaced atomically. A current coherent pair is left
 alone, because writing the file can reload the plugin in an open Studio. The
@@ -174,7 +175,9 @@ session id; initial synchronization includes edits made while Rojo was down. A
 different project is refused before any data applies, with one notice per server
 session id while polling continues. Editing the widget's address does not retarget
 this reconnect. A manual Disconnect stops polling, including during downtime or
-a pending request.
+a pending request. So does Rojo 7.8.1's own disconnect when the place's id no
+longer matches the project's `placeId` or `gameId`, for example after publishing
+to another place: reconnecting would set the project's ids again.
 
 The patch is on by default, with no config option or restore command. Run the
 project's `rojo plugin install` to restore the stock plugin. Creator Store

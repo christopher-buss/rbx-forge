@@ -795,7 +795,12 @@ function App:startSession(expectedSessionId)
 				-- A fresh server cannot certify readiness for the original launch identity.
 				marker.readyUrl = nil
 				if self.forgeAckRequest ~= nil then self.forgeAckRequest:cancel(); self.forgeAckRequest = nil end
-				self:scheduleForgeReconnect(marker)
+				if serveSession.leftProject then
+					-- Reconnecting would change the place back to the project's ids.
+					self.forgeMarker = nil
+				else
+					self:scheduleForgeReconnect(marker)
+				end
 			end
 			self:releaseSyncLock()
 			self:clearRunningConnectionInfo()

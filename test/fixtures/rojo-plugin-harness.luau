@@ -81,6 +81,10 @@ end
 function Promise:cancel()
 	self.state = "cancelled"
 end
+function Promise:await()
+	assert(self.state ~= "pending", "the harness awaits settled promises only")
+	return self.state == "resolved", self.value
+end
 function Promise.try(callback)
 	return Promise.new(function(resolve)
 		resolve(callback())
@@ -172,9 +176,16 @@ end
 local edit = true
 local playtestUrl
 local existing
+-- Rojo 7.8.1 and later listen for a change of the place's ids.
+local idSignals = {}
 local world = {
 	Name = "Untitled",
 	PlaceId = 0,
+	GameId = 0,
+	GetPropertyChangedSignal = function(_, property)
+		idSignals[property] = idSignals[property] or signal()
+		return idSignals[property]
+	end,
 	ChildAdded = signal(),
 	FindFirstChild = function(_, _)
 		return existing
@@ -430,6 +441,7 @@ local reads = 0
 local connects = 0
 local apiUrls = {}
 local connectQueue = {}
+local serverInfo = {}
 modules.ApiContext = {
 	new = function(url)
 		connects += 1
@@ -448,6 +460,9 @@ modules.ApiContext = {
 				self.__wsClient = { ConnectionState = "Connecting" }
 				stream = Promise.new()
 				return stream
+			end,
+			info = function()
+				return Promise.resolve(serverInfo)
 			end,
 			disconnect = noop,
 		}
@@ -1226,3 +1241,49 @@ for _, change in { "disconnect", "capture", "marker", "attributes" } do
 	instance:willUnmount()
 end
 print("PASS: held capture bootstrap cancellation and replacement")
+
+-- Publishing to another place ends the session for good: a reconnect would set the project's ids again.
+if idSignals.PlaceId ~= nil then
+	services.ServerStorage.FindFirstChild = function()
+		return nil
+	end
+	for _, property in { "PlaceId", "GameId" } do
+		for _, isExpected in { true, false } do
+			reset()
+			existing = marker()
+			local instance = app()
+			server()
+			initialSync()
+			openStream()
+			world[property] = 7
+			serverInfo = if property == "PlaceId"
+				then { placeId = if isExpected then 7 else 1 }
+				else { gameId = if isExpected then 7 else 1 }
+			idSignals[property]:Fire()
+			local count = connects
+			advance(5)
+			assert(connects == count, "a place change never reconnects by itself")
+			assert(
+				(instance.serveSession ~= nil) == isExpected and (instance.forgeMarker ~= nil) == isExpected,
+				"only an id that differs from the project's ends the session"
+			)
+			world[property] = 0
+			instance:willUnmount()
+		end
+	end
+
+	-- A place the project doesn't serve keeps its marker: Rojo refuses the connection itself.
+	reset()
+	existing = marker()
+	local instance = app()
+	server()
+	initialSync()
+	world.PlaceId = 7
+	serverInfo = { expectedPlaceIds = { 1 } }
+	idSignals.PlaceId:Fire()
+	assert(instance.serveSession == nil and instance.forgeMarker ~= nil)
+	world.PlaceId = 0
+	serverInfo = {}
+	instance:willUnmount()
+	print("PASS: place change")
+end
