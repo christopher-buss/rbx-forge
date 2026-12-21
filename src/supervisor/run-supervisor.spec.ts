@@ -7,7 +7,8 @@ import { assert, describe, it, vi } from "vitest";
 import olderPlugin from "../../test/fixtures/rojo-plugin-v2.json" with { type: "json" };
 import previousPlugin from "../../test/fixtures/rojo-plugin-v3.json" with { type: "json" };
 import fourthPlugin from "../../test/fixtures/rojo-plugin-v4.json" with { type: "json" };
-import lastPlugin from "../../test/fixtures/rojo-plugin-v5.json" with { type: "json" };
+import fifthPlugin from "../../test/fixtures/rojo-plugin-v5.json" with { type: "json" };
+import lastPlugin from "../../test/fixtures/rojo-plugin-v6.json" with { type: "json" };
 import { createMemoryTransport } from "../../test/helpers/fake-ipc.ts";
 import type { MemoryTransport } from "../../test/helpers/fake-ipc.ts";
 import { createFakeReaper, createFakeSignals } from "../../test/helpers/fake-reaper.ts";
@@ -172,7 +173,7 @@ function pendingStudio(setup: StartSetup = {}) {
 		files: { ...TOOL_FILES, "Documents/Roblox/Plugins/RojoManagedPlugin.rbxm": "model" },
 		launchedStudio: true,
 		listenForStudioReady: async () => {
-			return { close, ready: ready.promise, url: "http://127.0.0.1:50001/ready/token" };
+			return { close, ready: ready.promise, url: "http://localhost:50001/ready/token" };
 		},
 		onReady,
 		platform: "darwin",
@@ -465,7 +466,7 @@ describe("managed Rojo plugin lifecycle", () => {
 				return {
 					close,
 					ready: Promise.resolve(false),
-					url: "http://127.0.0.1:50001/ready/token",
+					url: "http://localhost:50001/ready/token",
 				};
 			},
 			platform: "darwin",
@@ -502,7 +503,7 @@ describe("managed Rojo plugin lifecycle", () => {
 				return {
 					close,
 					ready: ready.promise,
-					url: "http://127.0.0.1:50001/ready/token",
+					url: "http://localhost:50001/ready/token",
 				};
 			},
 			onReady,
@@ -545,7 +546,7 @@ describe("managed Rojo plugin lifecycle", () => {
 				return {
 					close,
 					ready: ready.promise,
-					url: "http://127.0.0.1:50001/ready/token",
+					url: "http://localhost:50001/ready/token",
 				};
 			},
 			platform: "darwin",
@@ -588,7 +589,7 @@ describe("managed Rojo plugin lifecycle", () => {
 				return {
 					close,
 					ready: ready.promise,
-					url: "http://127.0.0.1:50001/ready/token",
+					url: "http://localhost:50001/ready/token",
 				};
 			},
 			platform: "darwin",
@@ -631,7 +632,7 @@ describe("managed Rojo plugin lifecycle", () => {
 				return {
 					close,
 					ready: ready.promise,
-					url: "http://127.0.0.1:50001/ready/token?projectName=Example&sessionId=rojo-session",
+					url: "http://localhost:50001/ready/token?projectName=Example&sessionId=rojo-session",
 				};
 			},
 			onReady,
@@ -649,7 +650,7 @@ describe("managed Rojo plugin lifecycle", () => {
 		expect(
 			run.memory.fileSystem.readFileSync(path.join(SESSION, "studio-marker.lua"), "utf8"),
 		).toContain(
-			'm:SetAttribute("ReadyUrl","http://127.0.0.1:50001/ready/token?projectName=Example&sessionId=rojo-session")',
+			'm:SetAttribute("ReadyUrl","http://localhost:50001/ready/token?projectName=Example&sessionId=rojo-session")',
 		);
 
 		ready.resolve(true);
@@ -688,10 +689,10 @@ describe("managed Rojo plugin lifecycle", () => {
 		await run.result;
 
 		expect(sources[0]).toContain(
-			"-- rbx-forge patch 6 stock f7facea2cd39479ede1349b0042633c8228b8a41d602831f1928a1e43f7b1f15",
+			"-- rbx-forge patch 7 stock f7facea2cd39479ede1349b0042633c8228b8a41d602831f1928a1e43f7b1f15",
 		);
 		expect(sources[1]).toContain(
-			"-- rbx-forge patch 6 stock e7a8fe67a0ff8229d13680fedfec2228fc2d23561bf2a512d1032bb7517c111a",
+			"-- rbx-forge patch 7 stock e7a8fe67a0ff8229d13680fedfec2228fc2d23561bf2a512d1032bb7517c111a",
 		);
 	});
 
@@ -707,10 +708,10 @@ describe("managed Rojo plugin lifecycle", () => {
 		await endPluginSessionAsync(run);
 
 		expect(sources[0].split("\n", 1)[0]).toBe(
-			"-- rbx-forge patch 6 stock f7facea2cd39479ede1349b0042633c8228b8a41d602831f1928a1e43f7b1f15",
+			"-- rbx-forge patch 7 stock f7facea2cd39479ede1349b0042633c8228b8a41d602831f1928a1e43f7b1f15",
 		);
 		expect(sources[1]!.split("\n", 1)[0]).toBe(
-			"-- rbx-forge patch 6 stock e7a8fe67a0ff8229d13680fedfec2228fc2d23561bf2a512d1032bb7517c111a",
+			"-- rbx-forge patch 7 stock e7a8fe67a0ff8229d13680fedfec2228fc2d23561bf2a512d1032bb7517c111a",
 		);
 	});
 
@@ -718,7 +719,8 @@ describe("managed Rojo plugin lifecycle", () => {
 		{ plugin: olderPlugin, version: 2 },
 		{ plugin: previousPlugin, version: 3 },
 		{ plugin: fourthPlugin, version: 4 },
-		{ plugin: lastPlugin, version: 5 },
+		{ plugin: fifthPlugin, version: 5 },
+		{ plugin: lastPlugin, version: 6 },
 	])(
 		"should upgrade genuine plugin patch $version sources coherently",
 		async ({ plugin, version }, { expect }) => {
@@ -732,8 +734,8 @@ describe("managed Rojo plugin lifecycle", () => {
 			const run = startPluginSession(sources);
 			await endPluginSessionAsync(run);
 
-			expect(sources[0]).toContain("-- rbx-forge patch 6 stock");
-			expect(sources[1]).toContain("-- rbx-forge patch 6 stock");
+			expect(sources[0]).toContain("-- rbx-forge patch 7 stock");
+			expect(sources[1]).toContain("-- rbx-forge patch 7 stock");
 		},
 	);
 
@@ -900,7 +902,7 @@ describe("managed Rojo plugin lifecycle", () => {
 		await endPluginSessionAsync(run);
 
 		expect(run.fake.spawned.map(({ args }) => args)).not.toContainEqual(["plugin", "install"]);
-		expect(sources[0]).toStartWith("-- rbx-forge patch 6");
+		expect(sources[0]).toStartWith("-- rbx-forge patch 7");
 	});
 
 	it.for(["", undefined])(
@@ -1007,7 +1009,7 @@ describe("managed Rojo plugin lifecycle", () => {
 				file: path.join(TOOLS, "custom-rojo"),
 			}),
 		);
-		expect(sources[0]).toStartWith("-- rbx-forge patch 6");
+		expect(sources[0]).toStartWith("-- rbx-forge patch 7");
 	});
 
 	it("should fail on a protocol mismatch before changing the plugin or launching", async ({
@@ -1156,7 +1158,7 @@ function startCommand({
 		return {
 			close: () => {},
 			ready: Promise.resolve(true),
-			url: "http://127.0.0.1:50001/ready/test?projectName=Example&sessionId=rojo-session",
+			url: "http://localhost:50001/ready/test?projectName=Example&sessionId=rojo-session",
 		};
 	},
 	oneShot = succeedOneShots,
@@ -1525,7 +1527,7 @@ describe(runSupervisorAsync, () => {
 				return {
 					captureAsync: async () => ({ model: new Uint8Array(), services: [] }),
 					close: () => {},
-					url: "http://127.0.0.1:50002/capture/bootstrap?projectName=Example&sessionId=",
+					url: "http://localhost:50002/capture/bootstrap?projectName=Example&sessionId=",
 				};
 			},
 		});
@@ -1540,7 +1542,7 @@ describe(runSupervisorAsync, () => {
 		expect(JSON.parse(wrapper)).toHaveProperty("tree.ServerStorage.ForgeCapture", {
 			$attributes: {
 				CaptureUrl:
-					"http://127.0.0.1:50002/capture/bootstrap?projectName=Example&sessionId=",
+					"http://localhost:50002/capture/bootstrap?projectName=Example&sessionId=",
 				ForgeSessionId: "session-1",
 				ProjectName: "Example",
 				RojoPort: 4000,
@@ -1561,7 +1563,7 @@ describe(runSupervisorAsync, () => {
 		const close = vi.fn<() => void>();
 		const projectName = `Example@${endpointKey(PROJECT, "game.rbxl")}`;
 		const sessionId = "rojo session & generation 1";
-		const url = new URL("http://127.0.0.1:50002/capture/first-secret");
+		const url = new URL("http://localhost:50002/capture/first-secret");
 		url.searchParams.set("projectName", projectName);
 		url.searchParams.set("sessionId", sessionId);
 		const run = startCommand({
@@ -1641,7 +1643,7 @@ describe(runSupervisorAsync, () => {
 				};
 			},
 			listenForCapture: async (identity, signal) => {
-				const url = new URL(`http://127.0.0.1:50002/capture/${identity.sessionId}-secret`);
+				const url = new URL(`http://localhost:50002/capture/${identity.sessionId}-secret`);
 				url.searchParams.set("projectName", identity.projectName);
 				url.searchParams.set("sessionId", identity.sessionId);
 				function close(): void {
@@ -1680,7 +1682,7 @@ describe(runSupervisorAsync, () => {
 			"session-1",
 		);
 		expect(JSON.parse(after)).toHaveProperty("tree.ServerStorage.ForgeCapture.$attributes", {
-			CaptureUrl: `http://127.0.0.1:50002/capture/second-rojo-session-secret?projectName=${encodeURIComponent(projectName)}&sessionId=second-rojo-session`,
+			CaptureUrl: `http://localhost:50002/capture/second-rojo-session-secret?projectName=${encodeURIComponent(projectName)}&sessionId=second-rojo-session`,
 			ForgeSessionId: "session-1",
 			ProjectName: projectName,
 			RojoPort: 4000,
@@ -2023,7 +2025,7 @@ describe(runSupervisorAsync, () => {
 		await run.result;
 
 		expect(marker).toContain(
-			`m:SetAttribute("ProjectName","A \\\"quoted\\\" project\\\\name\\\\u1234\\u{0001}ÃƒÂ©Ã¢â‚¬ÂºÃ‚Âª@${endpointKey(PROJECT, "game.rbxl")}");m:SetAttribute("ReadyUrl","http://127.0.0.1:50001/ready/test?projectName=Example&sessionId=rojo-session");m:SetAttribute("SessionId","id\\\"\\\\\\n")`,
+			`m:SetAttribute("ProjectName","A \\\"quoted\\\" project\\\\name\\\\u1234\\u{0001}ÃƒÂ©Ã¢â‚¬ÂºÃ‚Âª@${endpointKey(PROJECT, "game.rbxl")}");m:SetAttribute("ReadyUrl","http://localhost:50001/ready/test?projectName=Example&sessionId=rojo-session");m:SetAttribute("SessionId","id\\\"\\\\\\n")`,
 		);
 	});
 
@@ -2248,7 +2250,7 @@ describe(runSupervisorAsync, () => {
 			runScript: path.join(SESSION, "studio-marker.lua"),
 		});
 		expect(marker).toBe(
-			`local m=Instance.new("Configuration");m.Name="ROJO_OPEN_"..game:GetService("StudioService"):GetUserId();m.Archivable=false;m:SetAttribute("Host","127.0.0.1");m:SetAttribute("Port","4000");m:SetAttribute("ProjectName","Example@${endpointKey(PROJECT, "game.rbxl")}");m:SetAttribute("ReadyUrl","http://127.0.0.1:50001/ready/test?projectName=Example&sessionId=rojo-session");m:SetAttribute("SessionId","rojo-session");m.Parent=game\n`,
+			`local m=Instance.new("Configuration");m.Name="ROJO_OPEN_"..game:GetService("StudioService"):GetUserId();m.Archivable=false;m:SetAttribute("Host","localhost");m:SetAttribute("Port","4000");m:SetAttribute("ProjectName","Example@${endpointKey(PROJECT, "game.rbxl")}");m:SetAttribute("ReadyUrl","http://localhost:50001/ready/test?projectName=Example&sessionId=rojo-session");m:SetAttribute("SessionId","rojo-session");m.Parent=game\n`,
 		);
 	});
 
@@ -5873,7 +5875,7 @@ describe("idle timeout", () => {
 						return { model: new Uint8Array([1]), services: [] };
 					},
 					close: () => {},
-					url: "http://127.0.0.1:12345/capture/test?projectName=p&sessionId=s",
+					url: "http://localhost:12345/capture/test?projectName=p&sessionId=s",
 				};
 			},
 		});

@@ -33,7 +33,9 @@ Studio. A Studio that already has the place open is attached as before.
 session Studio uses `--task RunScript --localPlaceFile <place> --runScriptFile
 <script>` to create a non-archivable `ROJO_OPEN_<UserId>` configuration under
 `game`. Its attributes identify the session's Rojo host, port, session id, and
-worktree project name, plus a temporary loopback readiness callback. Forge checks
+worktree project name, plus a temporary loopback readiness callback. Every
+address Studio gets names `localhost`: Studio refuses plugin requests to
+`127.0.0.1`, although the listeners bind it. Forge checks
 that Rojo serves the generated wrapper before writing the script. The managed
 plugin consumes the marker and connects without a confirmation dialog. A snapshot
 opens with the place as its only argument, as a double-click on the place does.

@@ -247,7 +247,7 @@ async function listenAsync(server: Server, token: string): Promise<string> {
 	});
 	const address = server.address();
 	assert(address !== null && typeof address !== "string");
-	return `http://127.0.0.1:${address.port}/${token}`;
+	return `http://localhost:${address.port}/${token}`;
 }
 
 // cspell:ignore pcall gsub

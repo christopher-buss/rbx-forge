@@ -21,6 +21,6 @@ export function createFakeCapture(capture: Capture | Error): CaptureListener {
 		close: () => {
 			closed.abort();
 		},
-		url: "http://127.0.0.1:12345/capture/test?projectName=project&sessionId=session",
+		url: "http://localhost:12345/capture/test?projectName=project&sessionId=session",
 	};
 }

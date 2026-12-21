@@ -17,7 +17,7 @@ function makeCapture(root: Instance): Configuration {
 	capture.Name = CAPTURE_INSTANCE;
 	capture.SetAttribute(
 		CAPTURE_URL_ATTRIBUTE,
-		"http://127.0.0.1:1/capture/secret?projectName=p&sessionId=s",
+		"http://localhost:1/capture/secret?projectName=p&sessionId=s",
 	);
 	capture.SetAttribute("ProjectName", "p");
 	capture.SetAttribute("SessionId", "s");
@@ -679,7 +679,7 @@ describe("startPlugin", () => {
 
 		expect(
 			playPoll({
-				replaceUrl: "http://127.0.0.1:1/capture/newsecret?projectName=p&sessionId=s",
+				replaceUrl: "http://localhost:1/capture/newsecret?projectName=p&sessionId=s",
 			}).posts,
 		).toStrictEqual([]);
 	});
@@ -806,7 +806,7 @@ describe("startPlugin", () => {
 		const root = new Instance("Folder");
 		const capture = new Instance("Folder", root);
 		capture.Name = CAPTURE_INSTANCE;
-		capture.SetAttribute(CAPTURE_URL_ATTRIBUTE, "http://127.0.0.1:1/x");
+		capture.SetAttribute(CAPTURE_URL_ATTRIBUTE, "http://localhost:1/x");
 
 		expect(startPlugin(root, io)).toBeUndefined();
 	});
@@ -820,7 +820,7 @@ describe("startPlugin", () => {
 		capture.Name = CAPTURE_INSTANCE;
 		capture.SetAttribute(
 			CAPTURE_URL_ATTRIBUTE,
-			"http://127.0.0.1:1/capture/secret?projectName=p&sessionId=s",
+			"http://localhost:1/capture/secret?projectName=p&sessionId=s",
 		);
 		capture.SetAttribute("ProjectName", "p");
 		capture.SetAttribute("SessionId", "s");
@@ -828,7 +828,7 @@ describe("startPlugin", () => {
 		capture.SetAttribute("ConnectedSessionId", "s");
 
 		expect(startPlugin(root, io)).toMatchObject({
-			url: "http://127.0.0.1:1/capture/secret?projectName=p&sessionId=s",
+			url: "http://localhost:1/capture/secret?projectName=p&sessionId=s",
 		});
 		expect(request).never.toHaveBeenCalled();
 		expect(output).never.toHaveBeenCalled();
@@ -843,7 +843,7 @@ describe("startPlugin", () => {
 		capture.Name = CAPTURE_INSTANCE;
 		capture.SetAttribute(
 			CAPTURE_URL_ATTRIBUTE,
-			"http://127.0.0.1:1/capture/secret?projectName=p&sessionId=s",
+			"http://localhost:1/capture/secret?projectName=p&sessionId=s",
 		);
 		capture.SetAttribute("ProjectName", "p");
 		capture.SetAttribute("SessionId", "s");

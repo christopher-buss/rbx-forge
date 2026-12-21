@@ -292,7 +292,7 @@ fn capture_url(location: &CaptureLocation) -> io::Result<String> {
         CaptureLocation::Snapshot(url) => return Ok(url.clone()),
     };
     let (status, body) = http_request(
-        &format!("http://127.0.0.1:{port}/forge-capture"),
+        &format!("http://localhost:{port}/forge-capture"),
         "GET",
         "application/json",
         &[],
@@ -314,7 +314,7 @@ fn http_request(
     body: &[u8],
 ) -> io::Result<(u16, Vec<u8>)> {
     let (port, target) = url
-        .strip_prefix("http://127.0.0.1:")
+        .strip_prefix("http://localhost:")
         .and_then(|address| address.split_once('/'))
         .ok_or_else(|| io::Error::other("capture URL must be loopback HTTP"))?;
     let address: SocketAddr = format!("127.0.0.1:{port}")
@@ -346,7 +346,7 @@ fn http_request(
 
 fn acknowledge(url: &str) -> io::Result<()> {
     let (port, target) = url
-        .strip_prefix("http://127.0.0.1:")
+        .strip_prefix("http://localhost:")
         .and_then(|address| address.split_once('/'))
         .ok_or_else(|| io::Error::other("ReadyUrl must be loopback HTTP"))?;
     let address: SocketAddr = format!("127.0.0.1:{port}")

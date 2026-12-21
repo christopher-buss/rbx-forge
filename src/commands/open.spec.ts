@@ -185,7 +185,7 @@ describe(runOpenAsync, () => {
 		vi.spyOn(run.context.seams.network, "listenForCaptureAsync").mockResolvedValue({
 			captureAsync: async () => ({ model: new Uint8Array(), services: [] }),
 			close: () => {},
-			url: "http://127.0.0.1:49152/capture/secret",
+			url: "http://localhost:49152/capture/secret",
 		});
 
 		await expect(runOpenAsync(run.context, input())).rejects.toMatchObject({
@@ -207,7 +207,7 @@ describe(runOpenAsync, () => {
 		vi.spyOn(run.context.seams.network, "listenForCaptureAsync").mockResolvedValue({
 			captureAsync: async () => ({ model: new Uint8Array(), services: [] }),
 			close,
-			url: `http://127.0.0.1:49152/capture/${secret}?projectName=snapshot&sessionId=snapshot-id`,
+			url: `http://localhost:49152/capture/${secret}?projectName=snapshot&sessionId=snapshot-id`,
 		});
 
 		await runOpenAsync(run.context, input());
@@ -221,7 +221,7 @@ describe(runOpenAsync, () => {
 		expect(run.memory.fileSystem.statSync(`${SNAPSHOT}.capture.json`).mode & 0o777).toBe(0o600);
 		expect(run.memory.fileSystem.statSync(`${SNAPSHOT}.capture.lua`).mode & 0o777).toBe(0o600);
 		expect(run.memory.fileSystem.readFileSync(`${SNAPSHOT}.capture.lua`, "utf8")).toBe(
-			`local m=Instance.new("Configuration");m.Name="ForgeCapture";m.Archivable=false;m:SetAttribute("CaptureUrl","http://127.0.0.1:49152/capture/${secret}?projectName=snapshot&sessionId=snapshot-id");m:SetAttribute("ProjectName","snapshot");m:SetAttribute("SessionId","snapshot-id");m:SetAttribute("Snapshot",true);m.Parent=game:GetService("ServerStorage")\n`,
+			`local m=Instance.new("Configuration");m.Name="ForgeCapture";m.Archivable=false;m:SetAttribute("CaptureUrl","http://localhost:49152/capture/${secret}?projectName=snapshot&sessionId=snapshot-id");m:SetAttribute("ProjectName","snapshot");m:SetAttribute("SessionId","snapshot-id");m:SetAttribute("Snapshot",true);m.Parent=game:GetService("ServerStorage")\n`,
 		);
 		expect(close).toHaveBeenCalledExactlyOnceWith();
 	});

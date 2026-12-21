@@ -37,6 +37,10 @@ The wrapper's capture instance is non-Archivable: Rojo supports setting
 places come from the original project, so the capture instance and its secret do
 not enter syncback or a saved place.
 
+The URLs that Studio requests name `localhost`, because Studio refuses
+`127.0.0.1` from a plugin as a private address. The listeners stay on
+`127.0.0.1`, so nothing but loopback reaches them.
+
 Under WSL, listeners bind IPv4 loopback and rely on localhost forwarding or
 mirrored networking. Before Rojo reports ready, the Windows helper verifies its
 identity through `127.0.0.1`. Before reporting Rojo ready and on every snapshot

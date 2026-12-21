@@ -110,11 +110,12 @@ through `wslpath`; a bad explicit path fails instead of using another Studio.
 
 Windows must reach the distro's **IPv4 loopback** listeners. NAT needs
 `localhostForwarding=true`; mirrored networking also works through `127.0.0.1`.
-IPv6 `::1` is not used. Check the active mode with `wslinfo --networking-mode`,
-and check Windows firewall rules. forge probes Rojo and captures from Windows
-before waiting for Studio. It supplies no relay. Changing `.wslconfig` can
-require `wsl --shutdown`, which stops every distro: save work and coordinate
-other WSL and Docker workloads first.
+IPv6 `::1` is not used; Studio connects to `localhost` and falls back to IPv4.
+Check the active mode with `wslinfo --networking-mode`, and check Windows
+firewall rules. forge probes Rojo and captures from Windows before waiting for
+Studio. It supplies no relay. Changing `.wslconfig` can require
+`wsl --shutdown`, which stops every distro: save work and coordinate other WSL
+and Docker workloads first.
 
 | Error                              | Repair                                                                                                                              |
 | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
