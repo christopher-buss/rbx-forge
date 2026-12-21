@@ -3,6 +3,7 @@ import type { IncomingMessage, Server, ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 
 import { ForgeError } from "../errors.ts";
+import { STUDIO_LOOPBACK } from "../seams/loopback.ts";
 import type { NetworkBackend, RojoServerInfo } from "../seams/network.ts";
 import { readCaptureAsync } from "./frame.ts";
 import type { Capture, CaptureAddress, CaptureListener } from "./protocol.ts";
@@ -137,7 +138,7 @@ class CaptureEndpoint implements CaptureListener {
 		// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- only a bound endpoint is published
 		const { port } = this.server.address() as AddressInfo;
 		const query = new URLSearchParams(this.identity);
-		return `http://127.0.0.1:${port}${this.route}?${query.toString()}`;
+		return `http://${STUDIO_LOOPBACK}:${port}${this.route}?${query.toString()}`;
 	}
 
 	private dispatch(): void {

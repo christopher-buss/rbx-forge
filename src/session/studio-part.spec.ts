@@ -92,7 +92,7 @@ function fixture(
 					return {
 						close,
 						ready: Promise.resolve(true),
-						url: "http://127.0.0.1:50001/ready/test",
+						url: "http://localhost:50001/ready/test",
 					};
 				},
 			},

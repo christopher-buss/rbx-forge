@@ -475,13 +475,13 @@ local function app()
 	self:init()
 	return self
 end
-local callbackUrl = "http://127.0.0.1:50000/ready/"
+local callbackUrl = "http://localhost:50000/ready/"
 	.. string.rep("a", 64)
 	.. "?projectName=Game%40worktree&sessionId=launch"
 local function marker(attributes, archivable, className)
 	local values = attributes
 		or {
-			Host = "127.0.0.1",
+			Host = "localhost",
 			Port = "34872",
 			SessionId = "launch",
 			ProjectName = "Game@worktree",
@@ -648,7 +648,7 @@ missing:willUnmount()
 reset()
 existing = marker()
 local first = app()
-assert(existing.destroyed and connects == 1 and currentApi.__baseUrl == "http://127.0.0.1:34872")
+assert(existing.destroyed and connects == 1 and currentApi.__baseUrl == "http://localhost:34872")
 server()
 assert(reads == 1 and #httpRequests == 0)
 initialSync()
@@ -699,9 +699,9 @@ clicked:endSession()
 reset()
 edit = false
 settings.autoConnectPlaytestServer = true
-playtestUrl = "127.0.0.1:45678"
+playtestUrl = "localhost:45678"
 local playtest = app()
-assert(connects == 1 and currentApi.__baseUrl == "http://127.0.0.1:45678")
+assert(connects == 1 and currentApi.__baseUrl == "http://localhost:45678")
 server("Playtest", "playtest-session")
 initialSync()
 openStream()
@@ -783,10 +783,10 @@ for _, ignored in
 		marker(nil, true),
 		marker(nil, false, "Folder"),
 		marker({ Host = "foreign", Port = "1", SessionId = "s", ProjectName = "p" }),
-		marker({ Host = "127.0.0.1", Port = 12, SessionId = "s", ProjectName = "p" }),
-		marker({ Host = "127.0.0.1", Port = "99999", SessionId = "s", ProjectName = "p" }),
+		marker({ Host = "localhost", Port = 12, SessionId = "s", ProjectName = "p" }),
+		marker({ Host = "localhost", Port = "99999", SessionId = "s", ProjectName = "p" }),
 		marker({
-			Host = "127.0.0.1",
+			Host = "localhost",
 			Port = "12",
 			SessionId = "s",
 			ProjectName = "p",
@@ -889,7 +889,7 @@ initialSync("new matching tree")
 openStream()
 assert(refusing.serveSession:getStatus() == Session.Status.Connected and world.probe == "new matching tree")
 for _, url in apiUrls do
-	assert(url == "http://127.0.0.1:34872", "UI edits do not retarget managed reconnect")
+	assert(url == "http://localhost:34872", "UI edits do not retarget managed reconnect")
 end
 refusing:willUnmount()
 
@@ -1024,7 +1024,7 @@ advance(1)
 apiConnect = Promise.new()
 apiRead = Promise.new()
 world.ChildAdded:Fire(
-	marker({ Host = "127.0.0.1", Port = "34567", SessionId = "replacement", ProjectName = "New@worktree" })
+	marker({ Host = "localhost", Port = "34567", SessionId = "replacement", ProjectName = "New@worktree" })
 )
 server("New@worktree", "replacement")
 initialSync("replacement tree")
@@ -1053,7 +1053,7 @@ for _, when in { "connect", "initial" } do
 	apiConnect = Promise.new()
 	apiRead = Promise.new()
 	world.ChildAdded:Fire(
-		marker({ Host = "127.0.0.1", Port = "34567", SessionId = "replacement", ProjectName = "New@worktree" })
+		marker({ Host = "localhost", Port = "34567", SessionId = "replacement", ProjectName = "New@worktree" })
 	)
 	assert(connects == 2, "replacement marker cancels a pending connection and starts its own")
 	server("New@worktree", "replacement")
@@ -1108,7 +1108,7 @@ for _, outcome in { "valid", "delayed", "foreign-project", "foreign-session", "u
 	local attributes = {
 		ProjectName = "Game@worktree",
 		SessionId = "",
-		CaptureUrl = "http://127.0.0.1:50002/capture/secret?projectName=Game&sessionId=",
+		CaptureUrl = "http://localhost:50002/capture/secret?projectName=Game&sessionId=",
 	}
 	local capture = {
 		IsA = function(_, name)
@@ -1136,7 +1136,7 @@ for _, outcome in { "valid", "delayed", "foreign-project", "foreign-session", "u
 			return {
 				projectName = if outcome == "foreign-project" then "Foreign" else "Game@worktree",
 				sessionId = if outcome == "foreign-session" then "stale" else "launch",
-				url = "http://127.0.0.1:50002/capture/secret?projectName=Game&sessionId=launch",
+				url = "http://localhost:50002/capture/secret?projectName=Game&sessionId=launch",
 			}
 		end,
 	}
@@ -1170,7 +1170,7 @@ for _, change in { "disconnect", "capture", "marker", "attributes" } do
 	local attributes = {
 		ProjectName = "Game@worktree",
 		SessionId = "",
-		CaptureUrl = "http://127.0.0.1:50002/capture/secret?projectName=Game&sessionId=",
+		CaptureUrl = "http://localhost:50002/capture/secret?projectName=Game&sessionId=",
 	}
 	local capture = {
 		IsA = function(_, name)
@@ -1196,7 +1196,7 @@ for _, change in { "disconnect", "capture", "marker", "attributes" } do
 			return {
 				projectName = "Game@worktree",
 				sessionId = "launch",
-				url = "http://127.0.0.1:50002/capture/secret?projectName=Game&sessionId=launch",
+				url = "http://localhost:50002/capture/secret?projectName=Game&sessionId=launch",
 			}
 		end,
 	}

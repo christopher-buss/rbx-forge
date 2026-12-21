@@ -63,7 +63,7 @@ export function startPlugin(root: Instance, io: PluginIo): ActivePlugin | undefi
 		return undefined;
 	}
 
-	if (string.match(url, "^http://127%.0%.0%.1:%d+/capture/%w+%?")[0] === undefined) {
+	if (string.match(url, "^http://localhost:%d+/capture/%w+%?")[0] === undefined) {
 		return undefined;
 	}
 

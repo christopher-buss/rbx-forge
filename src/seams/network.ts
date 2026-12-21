@@ -9,6 +9,7 @@ import { connect, createServer } from "node:net";
 
 import { listenCaptureAsync } from "../capture/listener.ts";
 import type { CaptureAddress, CaptureListener } from "../capture/protocol.ts";
+import { STUDIO_LOOPBACK } from "./loopback.ts";
 
 /** The identity advertised by Rojo's msgpack API. */
 export interface RojoServerInfo {
@@ -223,7 +224,7 @@ async function listenStudioReadyAsync(
 	signal?.addEventListener("abort", close);
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- listening HTTP server has an address
 	const { port } = server.address() as AddressInfo;
-	return { close, ready: ready.promise, url: `http://127.0.0.1:${port}${route}` };
+	return { close, ready: ready.promise, url: `http://${STUDIO_LOOPBACK}:${port}${route}` };
 }
 
 export const nodeNetwork: Network = createNodeNetwork({ createHttpServer, fetch, randomBytes });

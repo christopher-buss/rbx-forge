@@ -1,5 +1,5 @@
 /** Current patch version, shared with the readable source distribution. */
-export const VERSION = 6;
+export const VERSION = 7;
 
 /**
  * Patched scripts, the stock hash each replaces, and the body hash of each
@@ -15,6 +15,7 @@ export const PATCHES = [
 			3: "4000a9940ca1584d58cb9c748cec7084e818e2d5b17e99ebe11bd34584898c9f",
 			4: "4000a9940ca1584d58cb9c748cec7084e818e2d5b17e99ebe11bd34584898c9f",
 			5: "4000a9940ca1584d58cb9c748cec7084e818e2d5b17e99ebe11bd34584898c9f",
+			6: "fdecaabe4b43aef354c25a15caae23a043aeb24fa3b42564d2d81d66dd8598cc",
 		},
 	},
 	{
@@ -25,6 +26,7 @@ export const PATCHES = [
 			3: "2ed6224bb7fc40c4daff5f4b06adf0c22e2b9e0314b5341a1d00e464a5cf2592",
 			4: "0c20c88433f3eed71733e932634a1eb65918f885d0d0e6a03046cb4f27652c54",
 			5: "5d4dc9019f23575822b813746456d7b199a4440fb9a7f8c9c8e3352198fc8be6",
+			6: "5d4dc9019f23575822b813746456d7b199a4440fb9a7f8c9c8e3352198fc8be6",
 		},
 	},
 ] as const;

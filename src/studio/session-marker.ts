@@ -3,6 +3,7 @@ import path from "node:path";
 import type { CommandContext } from "../commands/context.ts";
 import { ForgeError, toForgeError } from "../errors.ts";
 import { rojoWrapperPath } from "../rojo/wrapper-project.ts";
+import { STUDIO_LOOPBACK } from "../seams/loopback.ts";
 import type { RojoServerInfo } from "../seams/network.ts";
 
 /**
@@ -62,7 +63,7 @@ function luaString(value: string): string {
 
 function markerScript(info: RojoServerInfo, port: number, readyUrl: string): string {
 	const attributes: Record<string, string> = {
-		Host: "127.0.0.1",
+		Host: STUDIO_LOOPBACK,
 		Port: String(port),
 		ProjectName: info.projectName,
 		ReadyUrl: readyUrl,

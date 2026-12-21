@@ -66,7 +66,7 @@ describe("local HTTP network backend", () => {
 		wrong.searchParams.set("sessionId", "foreign");
 
 		expect(listener.url).toBe(
-			`http://127.0.0.1:50001/ready/${"ab".repeat(32)}?projectName=Game%40tree&sessionId=launch`,
+			`http://localhost:50001/ready/${"ab".repeat(32)}?projectName=Game%40tree&sessionId=launch`,
 		);
 		expect(fake.server.listen).toHaveBeenCalledWith(
 			{ host: "127.0.0.1", port: 0 },

@@ -206,7 +206,7 @@ export async function syncCollectorAsync(
 	});
 	const address = server.address();
 	assert(address !== null && typeof address !== "string");
-	return { server, url: `http://127.0.0.1:${address.port}/${token}` };
+	return { server, url: `http://localhost:${address.port}/${token}` };
 }
 
 /**
