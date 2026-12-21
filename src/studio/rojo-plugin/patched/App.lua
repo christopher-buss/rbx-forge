@@ -171,7 +171,7 @@ function App:init()
 		if not RunService:IsEdit() or archivable or not isConfiguration then
 			return
 		end
-		if type(host) ~= "string" or host ~= "127.0.0.1"
+		if type(host) ~= "string" or host ~= "localhost"
 			or type(port) ~= "string" or not port:match("^%d+$")
 			or tonumber(port) < 1 or tonumber(port) > 65535
 			or type(sessionId) ~= "string" or sessionId == ""
@@ -180,7 +180,7 @@ function App:init()
 		end
 		if readyUrl ~= nil then
 			if type(readyUrl) ~= "string" then return end
-			local callbackPort, token = readyUrl:match("^http://127%.0%.0%.1:(%d+)/ready/([a-f0-9]+)%?projectName=[^&]+&sessionId=[^&]+$")
+			local callbackPort, token = readyUrl:match("^http://localhost:(%d+)/ready/([a-f0-9]+)%?projectName=[^&]+&sessionId=[^&]+$")
 			if callbackPort == nil or #token ~= 64 or tonumber(callbackPort) < 1 or tonumber(callbackPort) > 65535 then return end
 		end
 		if self.serveSession ~= nil then
@@ -795,7 +795,12 @@ function App:startSession(expectedSessionId)
 				-- A fresh server cannot certify readiness for the original launch identity.
 				marker.readyUrl = nil
 				if self.forgeAckRequest ~= nil then self.forgeAckRequest:cancel(); self.forgeAckRequest = nil end
-				self:scheduleForgeReconnect(marker)
+				if serveSession.leftProject then
+					-- Reconnecting would change the place back to the project's ids.
+					self.forgeMarker = nil
+				else
+					self:scheduleForgeReconnect(marker)
+				end
 			end
 			self:releaseSyncLock()
 			self:clearRunningConnectionInfo()

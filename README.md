@@ -89,10 +89,10 @@ helper of the matching x64 or arm64 architecture, with executable permission. No
 separate Windows Node or forge installation is needed to control Studio.
 
 Use genuine Linux Rojo on `PATH` or in the project. Managed plugin installation
-is verified for Linux Rojo 7.7.1; an unverified installer needs a manual
-connection when its plugin is missing. forge installs its own plugin and the
-managed Rojo plugin into the Windows Plugins folder. `forge build --plugin` also
-writes there; forge downloads no plugins.
+is verified for Linux Rojo 7.7.1, 7.8.0 and 7.8.1; an unverified installer needs
+a manual connection when its plugin is missing. forge installs its own plugin
+and the managed Rojo plugin into the Windows Plugins folder.
+`forge build --plugin` also writes there; forge downloads no plugins.
 
 Projects can live on either file system:
 
@@ -110,11 +110,12 @@ through `wslpath`; a bad explicit path fails instead of using another Studio.
 
 Windows must reach the distro's **IPv4 loopback** listeners. NAT needs
 `localhostForwarding=true`; mirrored networking also works through `127.0.0.1`.
-IPv6 `::1` is not used. Check the active mode with `wslinfo --networking-mode`,
-and check Windows firewall rules. forge probes Rojo and captures from Windows
-before waiting for Studio. It supplies no relay. Changing `.wslconfig` can
-require `wsl --shutdown`, which stops every distro: save work and coordinate
-other WSL and Docker workloads first.
+IPv6 `::1` is not used; Studio connects to `localhost` and falls back to IPv4.
+Check the active mode with `wslinfo --networking-mode`, and check Windows
+firewall rules. forge probes Rojo and captures from Windows before waiting for
+Studio. It supplies no relay. Changing `.wslconfig` can require
+`wsl --shutdown`, which stops every distro: save work and coordinate other WSL
+and Docker workloads first.
 
 | Error                              | Repair                                                                                                                              |
 | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
@@ -223,8 +224,8 @@ their open status confirms only the place lock. When Studio closes the place,
 only its Rojo stops; the compiler runs on.
 
 Before a new direct session launch, forge prepares the managed Rojo plugin by
-default. Rojo 7.7.0 and 7.7.1 share the supported stock sources; other versions
-are preserved when their sources are unrecognized, with a warning that names the
+default. Rojo 7.7.0 to 7.8.1 have supported stock sources; other versions are
+preserved when their sources are unrecognized, with a warning that names the
 plugin and server Rojo versions or reports hand edits. Restore the stock plugin
 with the project's `rojo plugin install`, then restart Studio. See
 [Managed Rojo plugin](./docs/studio.md#managed-rojo-plugin). Every direct Studio

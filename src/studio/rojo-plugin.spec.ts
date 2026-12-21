@@ -3,7 +3,7 @@ import { assert, describe, it } from "vitest";
 
 import { configureModelSources } from "../../test/helpers/model-sources.ts";
 import { createFakeNative } from "../../test/helpers/native.ts";
-import { stock } from "../../test/helpers/rojo-stock.ts";
+import { patchedScripts, stock, stock781 } from "../../test/helpers/rojo-stock.ts";
 import {
 	createCommandContext,
 	createMemoryFileSystem,
@@ -11,7 +11,7 @@ import {
 	createTestSeams,
 	PROJECT,
 } from "../../test/helpers/seams.ts";
-import { prepareRojoPluginAsync, SCRIPTS } from "./rojo-plugin.ts";
+import { prepareRojoPluginAsync } from "./rojo-plugin.ts";
 
 const NON_ASCII = /[\u0080-\u{10FFFF}]/gu;
 
@@ -187,14 +187,14 @@ describe("wsl managed Rojo plugin preparation", () => {
 			prepareRojoPluginAsync(
 				context,
 				{ rojoAlias: "rojo" },
-				{ ...SERVER, serverVersion: "7.8.0" },
+				{ ...SERVER, serverVersion: "7.9.0" },
 				AbortSignal.timeout(10_000),
 			),
 		).resolves.toEqual({ autoConnect: false, source: "manual", syncAcknowledgement: false });
 		expect(specs).toEqual([]);
 		expect(reporter.events).toContainEqual({
 			message:
-				"Rojo 7.8.0 plugin installation under WSL is not verified. Auto-connect is off; connect to Rojo manually in Studio.",
+				"Rojo 7.9.0 plugin installation under WSL is not verified. Auto-connect is off; connect to Rojo manually in Studio.",
 			type: "warning",
 		});
 	});
@@ -217,41 +217,46 @@ describe("wsl managed Rojo plugin preparation", () => {
 		expect(memory.files()).toEqual({ ".forge": null, "tools/rojo": "" });
 	});
 
-	it("stages the session Rojo plugin under a private HOME before installing to Windows", async ({
-		expect,
-	}) => {
-		expect.assertions(5);
+	it.for(["7.7.1", "7.8.0", "7.8.1"])(
+		"stages the plugin of Rojo %s under a private HOME before installing to Windows",
+		async (serverVersion, { expect }) => {
+			expect.assertions(5);
 
-		const { context, memory, specs } = setup();
-		memory.fileSystem.mkdirSync(path.join(PROJECT, ".forge"));
+			const { context, memory, specs } = setup();
+			memory.fileSystem.mkdirSync(path.join(PROJECT, ".forge"));
 
-		await expect(
-			prepareRojoPluginAsync(
-				context,
-				{ rojoAlias: "rojo" },
-				SERVER,
-				AbortSignal.timeout(10_000),
-			),
-		).resolves.toEqual({ autoConnect: true, source: "forge", syncAcknowledgement: true });
-		expect(specs.map(({ args }) => args)).toEqual([["plugin", "install"]]);
-		expect(memory.files()["windows/plugins/RojoManagedPlugin.rbxm"]).toContain(
-			"-- rbx-forge patch 6 stock f7facea2cd39479ede1349b0042633c8228b8a41d602831f1928a1e43f7b1f15\n",
-		);
-		expect(memory.fileSystem.readdirSync(path.join(PROJECT, ".forge"))).toEqual([]);
-		expect(context.env["HOME"]).toBe("/original");
-	});
+			await expect(
+				prepareRojoPluginAsync(
+					context,
+					{ rojoAlias: "rojo" },
+					{ ...SERVER, serverVersion },
+					AbortSignal.timeout(10_000),
+				),
+			).resolves.toEqual({ autoConnect: true, source: "forge", syncAcknowledgement: true });
+			expect(specs.map(({ args }) => args)).toEqual([["plugin", "install"]]);
+			expect(memory.files()["windows/plugins/RojoManagedPlugin.rbxm"]).toContain(
+				"-- rbx-forge patch 8 stock f7facea2cd39479ede1349b0042633c8228b8a41d602831f1928a1e43f7b1f15\n",
+			);
+			expect(memory.fileSystem.readdirSync(path.join(PROJECT, ".forge"))).toEqual([]);
+			expect(context.env["HOME"]).toBe("/original");
+		},
+	);
 });
 
 describe("patched Rojo plugin sources", () => {
-	it.for(["App", "ServeSession"] as const)(
-		"should keep the non-ASCII text of stock %s",
-		(name, { expect }) => {
+	it.for([
+		{ name: "App", release: "7.7.1", source: stock.App },
+		{ name: "ServeSession", release: "7.7.1", source: stock.ServeSession },
+		{ name: "ServeSession", release: "7.8.1", source: stock781.ServeSession },
+	] as const)(
+		"should keep the non-ASCII text of stock $name of Rojo $release",
+		({ name, release, source }, { expect }) => {
 			expect.assertions(1);
 
-			const patched = SCRIPTS.find((script) => script.name === name);
+			const patched = patchedScripts(release).find((script) => script.name === name);
 			assert(patched !== undefined);
 
-			expect(nonAscii(patched.source)).toStrictEqual(nonAscii(stock[name]));
+			expect(nonAscii(patched.source)).toStrictEqual(nonAscii(source));
 		},
 	);
 });

@@ -5,11 +5,13 @@ import path from "node:path";
 import type { CommandContext } from "../commands/context.ts";
 import type { ResolvedConfig } from "../config/resolve.ts";
 import { ForgeError, toForgeError } from "../errors.ts";
+import type { ModelScriptSource } from "../native/addon.ts";
 import { isWsl } from "../process/wsl.ts";
 import { rojoInvocation, runRojoAsync } from "../rojo/rojo.ts";
 import type { RojoServerInfo } from "../seams/network.ts";
 import { PATCHES, VERSION } from "./rojo-plugin-manifest.ts";
 import patchedApp from "./rojo-plugin/patched/App.lua";
+import patchedServeSession781 from "./rojo-plugin/patched/ServeSession-7.8.1.lua";
 import patchedServeSession from "./rojo-plugin/patched/ServeSession.lua";
 import { installWslPluginAsync, PLUGIN_INSTALL_ARGS } from "./wsl-plugin-install.ts";
 
@@ -24,16 +26,30 @@ export interface PluginCapabilities {
 
 export { VERSION } from "./rojo-plugin-manifest.ts";
 
-const SOURCES = { App: patchedApp, ServeSession: patchedServeSession };
+/** A stock source of a script, by hash, and the body that replaces it. */
+export interface ScriptVariant {
+	hash: string;
+	legacyHashes: Readonly<Partial<Record<number, string>>>;
+	source: string;
+}
+
+const SOURCES = {
+	"App": patchedApp,
+	"ServeSession": patchedServeSession,
+	"ServeSession-7.8.1": patchedServeSession781,
+};
 
 /** Script bodies and provenance for the source distribution. */
 export const SCRIPTS: ReadonlyArray<{
-	hash: string;
-	legacyHashes: Readonly<Partial<Record<number, string>>>;
 	name: string;
-	source: string;
-}> = PATCHES.map(({ name, hash, legacyHashes }) => {
-	return { name, hash, legacyHashes, source: SOURCES[name] };
+	variants: ReadonlyArray<ScriptVariant>;
+}> = PATCHES.map(({ name, variants }) => {
+	return {
+		name,
+		variants: variants.map(({ file, hash, legacyHashes }) => {
+			return { hash, legacyHashes, source: SOURCES[file] };
+		}),
+	};
 });
 
 const MANUAL: PluginCapabilities = {
@@ -47,6 +63,8 @@ const FORGE: PluginCapabilities = {
 	syncAcknowledgement: true,
 };
 const MARK = /^-- rbx-forge patch (\d+) stock ([a-f0-9]{64})\n/u;
+/** Releases whose `plugin install` was run with the Linux staging paths. */
+const WSL_INSTALLERS = new Set(["7.7.1", "7.8.0", "7.8.1"]);
 const PROTOCOL = /\bprotocolVersion\s*=\s*(\d+)\s*[,}]/u;
 
 /**
@@ -96,7 +114,7 @@ function unverifiedInstaller(
 	config: Pick<ResolvedConfig, "rojoAlias">,
 	version: string,
 ): string | undefined {
-	if (version !== "7.7.1") {
+	if (!WSL_INSTALLERS.has(version)) {
 		return `Rojo ${version} plugin installation under WSL is not verified.`;
 	}
 
@@ -146,33 +164,6 @@ function checkProtocol(context: CommandContext, source: string, serverProtocol: 
 	return true;
 }
 
-function recognizes(
-	{
-		hash,
-		legacyHashes,
-		source: original,
-	}: {
-		hash: string;
-		legacyHashes: Readonly<Partial<Record<number, string>>>;
-		source: string;
-	},
-	source: string,
-): boolean {
-	const mark = MARK.exec(source);
-	if (mark === null) {
-		return createHash("sha256").update(source).digest("hex") === hash;
-	}
-
-	const body = source.slice(mark[0].length);
-	const version = Number(mark[1]);
-	const legacyHash = legacyHashes[version] ?? hash;
-	const isKnownBody =
-		version === VERSION
-			? body === original
-			: createHash("sha256").update(body).digest("hex") === legacyHash;
-	return mark[2] === hash && isKnownBody;
-}
-
 function upstream(context: CommandContext): PluginCapabilities {
 	context.reporter.emit({
 		message:
@@ -211,6 +202,50 @@ function hasNewerPatch(context: CommandContext, sources: Array<string>): boolean
 	return true;
 }
 
+function recognizes(
+	{ hash, legacyHashes, source: original }: ScriptVariant,
+	source: string,
+): boolean {
+	const mark = MARK.exec(source);
+	if (mark === null) {
+		return createHash("sha256").update(source).digest("hex") === hash;
+	}
+
+	const body = source.slice(mark[0].length);
+	const version = Number(mark[1]);
+	const legacyHash = legacyHashes[version] ?? hash;
+	const isKnownBody =
+		version === VERSION
+			? body === original
+			: createHash("sha256").update(body).digest("hex") === legacyHash;
+	return mark[2] === hash && isKnownBody;
+}
+
+/**
+ * The scripts to write for these sources, each from the variant of its stock.
+ *
+ * @param sources - The model's script bodies, in the order of `SCRIPTS`.
+ * @returns The scripts, or undefined when forge does not know one of them.
+ */
+function patchedScripts(sources: Array<string>): Array<ModelScriptSource> | undefined {
+	const patched: Array<ModelScriptSource> = [];
+	for (const [index, { name, variants }] of SCRIPTS.entries()) {
+		const source = sources[index];
+		assert(source !== undefined);
+		const variant = variants.find((candidate) => recognizes(candidate, source));
+		if (variant === undefined) {
+			return undefined;
+		}
+
+		patched.push({
+			path: ["Rojo", "Plugin", name],
+			source: `-- rbx-forge patch ${VERSION} stock ${variant.hash}\n${variant.source}`,
+		});
+	}
+
+	return patched;
+}
+
 function decide(
 	context: CommandContext,
 	model: string,
@@ -219,7 +254,7 @@ function decide(
 		protocolVersion: serverProtocol,
 		serverVersion,
 	}: Pick<RojoServerInfo, "protocolVersion" | "serverVersion">,
-): "patch" | PluginCapabilities {
+): Array<ModelScriptSource> | PluginCapabilities {
 	const [app, session, configSource] = sources;
 	assert(app !== undefined);
 	assert(session !== undefined);
@@ -236,12 +271,8 @@ function decide(
 		return MANUAL;
 	}
 
-	const isRecognized = SCRIPTS.every((script, index) => {
-		const source = sources[index];
-		assert(source !== undefined);
-		return recognizes(script, source);
-	});
-	if (!isRecognized) {
+	const patched = patchedScripts(sources);
+	if (patched === undefined) {
 		return manual(
 			context,
 			`${unrecognizedReason(context, model, serverVersion)} Restore it with the project's rojo plugin install, then restart Studio.`,
@@ -250,20 +281,16 @@ function decide(
 
 	return [app, session].every((source) => Number(MARK.exec(source)?.[1]) === VERSION)
 		? FORGE
-		: "patch";
+		: patched;
 }
 
-function writeSources(context: CommandContext, model: string): void {
+function writeSources(
+	context: CommandContext,
+	model: string,
+	patched: Array<ModelScriptSource>,
+): void {
 	try {
-		context.seams.native().writeModelScriptSources(
-			model,
-			SCRIPTS.map(({ name, hash, source }) => {
-				return {
-					path: ["Rojo", "Plugin", name],
-					source: `-- rbx-forge patch ${VERSION} stock ${hash}\n${source}`,
-				};
-			}),
-		);
+		context.seams.native().writeModelScriptSources(model, patched);
 	} catch (err) {
 		throw new ForgeError(
 			"plugin_write_failed",
@@ -285,12 +312,12 @@ function prepareModel(
 	}
 
 	const decision = decide(context, model, sources, server);
-	if (decision !== "patch") {
+	if (!Array.isArray(decision)) {
 		return decision;
 	}
 
 	signal.throwIfAborted();
-	writeSources(context, model);
+	writeSources(context, model, decision);
 	return FORGE;
 }
 

@@ -84,7 +84,7 @@ async function makeReadyServerAsync(
 	assert(address !== null && typeof address !== "string");
 	const target =
 		"/ready/0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef?projectName=My%20worktree%26place&sessionId=one%20two";
-	return { receivedAt, requests, target, url: `http://127.0.0.1:${address.port}${target}` };
+	return { receivedAt, requests, target, url: `http://localhost:${address.port}${target}` };
 }
 
 function startStudioWithReadyUrl(

@@ -2,9 +2,10 @@ import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { describe, it } from "vitest";
 
-import { SCRIPTS, VERSION } from "../../src/studio/rojo-plugin.ts";
+import { VERSION } from "../../src/studio/rojo-plugin.ts";
 import { loadRealNative } from "../helpers/real-native.ts";
 import { installSyncModelAsync, prepareSyncModel } from "../helpers/real-studio-sync-fixture.ts";
+import { patchedScripts } from "../helpers/rojo-stock.ts";
 import { makeTemporaryDirectory } from "../helpers/temporary-directory.ts";
 
 const native = loadRealNative();
@@ -36,10 +37,10 @@ describe("real Studio sync plugin isolation", () => {
 		expect(
 			native.readModelScriptSources(
 				model,
-				SCRIPTS.map(({ name }) => ["Rojo", "Plugin", name]),
+				patchedScripts().map(({ name }) => ["Rojo", "Plugin", name]),
 			),
 		).toStrictEqual(
-			SCRIPTS.map(({ hash, source }) => {
+			patchedScripts().map(({ hash, source }) => {
 				return `-- rbx-forge patch ${VERSION} stock ${hash}\n${source.replaceAll("ROJO_OPEN_", "FORGE_SYNC_TEST_owned-launch-token_")}`;
 			}),
 		);

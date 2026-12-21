@@ -16,8 +16,9 @@ import { readVariable } from "../../src/process/environment.ts";
 import { findInstalledStudio } from "../../src/seams/addon-studio/discover.ts";
 import { createStudioLauncher } from "../../src/seams/addon-studio/launcher.ts";
 import { createNodeSeams } from "../../src/seams/node-seams.ts";
-import { SCRIPTS, VERSION } from "../../src/studio/rojo-plugin.ts";
+import { VERSION } from "../../src/studio/rojo-plugin.ts";
 import { NATIVE_DIRECTORY } from "./real-native.ts";
+import { patchedScripts } from "./rojo-stock.ts";
 import { createRecordingReporter } from "./seams.ts";
 
 /** One observation made inside the actual Studio process. */
@@ -158,7 +159,7 @@ export function prepareSyncModel(
 		bootstrapPath,
 	]);
 	assert(settings !== undefined && bootstrap !== undefined);
-	const replacements = SCRIPTS.map(({ name, hash, source }) => {
+	const replacements = patchedScripts().map(({ name, hash, source }) => {
 		return {
 			path: ["Rojo", "Plugin", name],
 			source: `-- rbx-forge patch ${VERSION} stock ${hash}\n${rewriteSyncMarkerNamespace(source, identity.token)}`,
@@ -206,7 +207,7 @@ export async function syncCollectorAsync(
 	});
 	const address = server.address();
 	assert(address !== null && typeof address !== "string");
-	return { server, url: `http://127.0.0.1:${address.port}/${token}` };
+	return { server, url: `http://localhost:${address.port}/${token}` };
 }
 
 /**
