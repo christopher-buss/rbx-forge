@@ -216,8 +216,8 @@ catalogs:
       version: 0.3.25
   mutation:
     '@isentinel/machine-budget':
-      specifier: 0.2.0
-      version: 0.2.0
+      specifier: 0.3.0
+      version: 0.3.0
     '@stryker-mutator/api':
       specifier: 10.1.1
       version: 10.1.1
@@ -353,7 +353,7 @@ importers:
         version: 6.3.0(@vitest/eslint-plugin@1.6.28)(eslint-plugin-jest-extended@3.0.1)(eslint-plugin-jest@29.17.0)(eslint-plugin-n@18.5.0)(eslint@10.14.0)(oxc-parser@0.156.0)(oxlint-tsgolint@7.0.2003)(oxlint@1.92.0)(supports-color@10.2.2)(typescript@6.0.3)
       '@isentinel/machine-budget':
         specifier: catalog:mutation
-        version: 0.2.0
+        version: 0.3.0
       '@isentinel/tsconfig':
         specifier: catalog:tsc
         version: 2.0.0(typescript@6.0.3)
@@ -1409,12 +1409,12 @@ packages:
       '@types/node':
         optional: true
 
-  '@isentinel/dict-rbxts@1.0.31':
-    resolution: {integrity: sha512-IiliFEotzhgqXr8Ps1MvHZLYCcVivOM/qsY1NnqK9io6s+kvx6p9reihU4IJ789G84DZzx6kpbeO6qJ5xDqhYw==}
+  '@isentinel/dict-rbxts@1.0.33':
+    resolution: {integrity: sha512-0oconWoUtqjWtynFgWV1wmRmlLb/yxQp+0VMOmHMLO9DjcdbVhFGozPZU/fhgDfDBeLB+uwnXxEdbELxbUNxMg==}
     engines: {node: '>=22'}
 
-  '@isentinel/dict-roblox@1.0.24':
-    resolution: {integrity: sha512-XikfdNx5F72xpv50QrFP4LpkbFFzdUqa0yTl2QFkaWctOlvM5v2RnbFrc4LBteaToqLzWS2icS/wQQ3sd423+w==}
+  '@isentinel/dict-roblox@1.0.26':
+    resolution: {integrity: sha512-8nYXcBi5vyLdDC+xPAf5hYxIc3wKwcmIe/6l3gkI5KqMLZYfwDcp+AYlE1PWJ4J0a+V+VhWbMk3erk2UPZajtw==}
     engines: {node: '>=20.18.0'}
 
   '@isentinel/eslint-config@6.3.0':
@@ -1477,13 +1477,14 @@ packages:
       typescript:
         optional: true
 
-  '@isentinel/machine-budget@0.2.0':
-    resolution: {integrity: sha512-8/e42Y3XK8dwMQfoQ0t8DSQOI2zPYQw6yDwuNJpllCNo/QQ5sXyMRcrpRncHRb3wemOU8cCbnkCWjizGLIMkvA==}
-    engines: {node: '>=24.12.0'}
+  '@isentinel/machine-budget@0.3.0':
+    resolution: {integrity: sha512-VzfsF+ryXisZuTZcCqaXTeYHN3i6nXG//wEKpqecX8BfEeCaTTnWwmQ7WZDbLFV2oTj2eYjpp1yhEbpIui/FaA==}
+    engines: {node: '>=26.0.0'}
     hasBin: true
 
   '@isentinel/roblox-ts@4.0.12':
     resolution: {integrity: sha512-pn3vLktbaHiJqPL1Q+yEA2k55Nrlj0GAaD+mB0B9IcvXeBJYrb4dIbzA31m8GGqybyCoRHcF4VLNAb3KBwbUlA==}
+    deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
     hasBin: true
 
   '@isentinel/tsconfig@2.0.0':
@@ -2857,6 +2858,7 @@ packages:
 
   '@rbxts-js/emittery@3.16.0-ts.1':
     resolution: {integrity: sha512-drNizxly/OennxikLBL6kUH9lHNHEqpXc3F/3JVOS9CRuQALeesyrIBCuCVreYzVo1d4jybYmgfiUI8ShyJDtw==}
+    deprecated: Removed in Jest Roblox 3.21; @rbxts-js/jest no longer uses this package.
 
   '@rbxts-js/es7-types@1.2.3-ts.1':
     resolution: {integrity: sha512-Z7NitBQp6tyzsr5eKlSX54rmopKXpzGu33lYikjF37llrnGFBpnRcZgCJwHKYciloRmjUtnR/UohUNwbWyG9Zg==}
@@ -3679,6 +3681,10 @@ packages:
   arktype@2.2.9:
     resolution: {integrity: sha512-Cja0IMEn19rB35on9da1i1z6QMasuS7ULffXbetCry09jvCGYT8Bi1KgYiqri5FymF4nQAXkM90yksYkgSK2EA==}
 
+  arktype@3.0.11:
+    resolution: {integrity: sha512-mkhguHJrbhTv6QOT4uJR4u/kvrSS33kpyU5ams9ZOTIQN6Nnv8OP3OjDFNjMd1PJJHsM+UYNqII0CO6t1TEknQ==}
+    hasBin: true
+
   array-timsort@1.0.3:
     resolution: {integrity: sha512-/+3GRL7dDAGEfM6TseQk/U+mi18TU2Ms9I3UlLdUMhz2hbvGNTKdj9xniwXfUqgYhHxRx0+8UnKkvlNwVU+cWQ==}
 
@@ -4005,6 +4011,7 @@ packages:
   dts-resolver@3.0.0:
     resolution: {integrity: sha512-1T1f+z+4tl9XD+m+0HBgWoL/nm0bOIffyWaUuUSBlFg/86IWvfx+wjNaO/ybU0AJzG9/Mi5hBUgGV6zCmWEN7Q==}
     engines: {node: ^22.18.0 || >=24.0.0}
+    deprecated: 'Deprecated: oxc-resolver now has a built-in .d.ts resolver. Use ResolverFactory#resolveDtsSync from oxc-resolver >= 11.25.0 instead. See https://github.com/sxzz/dts-resolver#migration'
     peerDependencies:
       oxc-resolver: '>=11.0.0'
     peerDependenciesMeta:
@@ -5404,10 +5411,6 @@ packages:
   regjsparser@0.13.3:
     resolution: {integrity: sha512-ycwFAS14Jw4mppvmK4GR/J6u3WpWpjkEApehuHtLc/8VpPNpDMbQ4WjqwplXifGeyKOzHSFLmSPqzksDQE2Sfg==}
     hasBin: true
-
-  remeda@2.52.0:
-    resolution: {integrity: sha512-PReYy2iQJbKq7t/4grlsew2rUKRgZYMRQOVjlxsl9+j8yQWfEdyuzJFPSF4kDmO11KoHSanilyHnG4xSBA21nQ==}
-    engines: {node: '>=18.0.0'}
 
   require-from-string@2.0.2:
     resolution: {integrity: sha512-Xf0nWe6RseziFMu+Ap9biiUbmplq6S9/p+7w7YXP/JBHhrUDDUhwa+vANyubuqfZWTveU//DYVGsDG7RKL/vEw==}
@@ -7055,9 +7058,9 @@ snapshots:
     optionalDependencies:
       '@types/node': 26.6.6
 
-  '@isentinel/dict-rbxts@1.0.31': {}
+  '@isentinel/dict-rbxts@1.0.33': {}
 
-  '@isentinel/dict-roblox@1.0.24': {}
+  '@isentinel/dict-roblox@1.0.26': {}
 
   '@isentinel/eslint-config@6.3.0(@vitest/eslint-plugin@1.6.28)(eslint-plugin-jest-extended@3.0.1)(eslint-plugin-jest@29.17.0)(eslint-plugin-n@18.5.0)(eslint@10.14.0)(oxc-parser@0.156.0)(oxlint-tsgolint@7.0.2003)(oxlint@1.92.0)(supports-color@10.2.2)(typescript@6.0.3)':
     dependencies:
@@ -7067,8 +7070,8 @@ snapshots:
       '@e18e/eslint-plugin': 0.5.1(eslint@10.14.0)(oxlint@1.92.0)
       '@eslint-community/eslint-plugin-eslint-comments': 4.7.2(eslint@10.14.0)
       '@eslint/markdown': 8.0.3(supports-color@10.2.2)
-      '@isentinel/dict-rbxts': 1.0.31
-      '@isentinel/dict-roblox': 1.0.24
+      '@isentinel/dict-rbxts': 1.0.33
+      '@isentinel/dict-roblox': 1.0.26
       '@oxlint/plugins': 1.78.0
       '@pobammer-ts/small-rules': 2.14.0(typescript@6.0.3)
       '@stylistic/eslint-plugin': 5.10.0(eslint@10.14.0)
@@ -7162,11 +7165,10 @@ snapshots:
       - magicast
       - utf-8-validate
 
-  '@isentinel/machine-budget@0.2.0':
+  '@isentinel/machine-budget@0.3.0':
     dependencies:
-      arktype: 2.2.3
+      arktype: 3.0.11
       koffi: 3.3.3
-      remeda: 2.52.0
 
   '@isentinel/roblox-ts@4.0.12':
     dependencies:
@@ -9016,6 +9018,8 @@ snapshots:
       '@ark/schema': 0.56.8
       '@ark/util': 0.56.8
       arkregex: 0.0.14
+
+  arktype@3.0.11: {}
 
   array-timsort@1.0.3: {}
 
@@ -11034,8 +11038,6 @@ snapshots:
   regjsparser@0.13.3:
     dependencies:
       jsesc: 3.1.0
-
-  remeda@2.52.0: {}
 
   require-from-string@2.0.2: {}
 
